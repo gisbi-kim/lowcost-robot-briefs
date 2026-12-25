@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>저가형 Physical AI · VLA 로봇 플랫폼 브리프 허브</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --ink-subtle: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --blue: #0f4c81;
+      --blue-soft: #e8f1fa;
+      --teal: #0d9488;
+      --teal-soft: #e6f7f5;
+      --purple: #5b21b6;
+      --purple-soft: #f3e8ff;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --radius: 18px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+      --shadow-lg: 0 18px 42px rgba(15, 23, 42, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      flex: 1;
+    }
+
+    /* Hero Header */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #16324f 52%, #0f4c81 100%);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 36px 38px 32px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      right: -80px;
+      top: -90px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(13, 148, 136, 0.32) 0%, rgba(13, 148, 136, 0) 70%);
+      pointer-events: none;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      left: 38%;
+      bottom: -140px;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0) 70%);
+      pointer-events: none;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0;
+      max-width: 780px;
+      color: rgba(255, 255, 255, 0.86);
+      font-size: 1rem;
+    }
+
+    /* 3 Big Entry Buttons */
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+      margin-bottom: 34px;
+    }
+
+    .portal-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 26px 24px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      overflow: hidden;
+      min-height: 410px;
+    }
+    .portal-btn::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background: var(--theme-color);
+    }
+    .portal-btn:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--theme-color);
+    }
+    .portal-btn:focus-visible {
+      outline: 3px solid var(--theme-color);
+      outline-offset: 3px;
+    }
+
+    .portal-wheel { --theme-color: var(--teal); --theme-soft: var(--teal-soft); }
+    .portal-quad  { --theme-color: var(--purple); --theme-soft: var(--purple-soft); }
+    .portal-biped { --theme-color: var(--amber); --theme-soft: var(--amber-soft); }
+
+    .portal-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .portal-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 16px;
+      background: var(--theme-soft);
+      color: var(--theme-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .portal-badge {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--theme-soft);
+      color: var(--theme-color);
+      letter-spacing: -0.01em;
+    }
+
+    .portal-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--theme-color);
+      margin-bottom: 4px;
+    }
+    .portal-title {
+      margin: 0 0 10px;
+      font-size: 1.42rem;
+      font-weight: 850;
+      line-height: 1.28;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+    .portal-desc {
+      margin: 0 0 18px;
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+
+    .spec-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+    .spec-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+    }
+
+    .portal-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      border-radius: 12px;
+      background: var(--theme-color);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      transition: filter 0.15s ease;
+    }
+    .portal-btn:hover .portal-cta {
+      filter: brightness(0.92);
+    }
+    .cta-arrow {
+      font-size: 1.2rem;
+      transition: transform 0.2s ease;
+    }
+    .portal-btn:hover .cta-arrow {
+      transform: translateX(4px);
+    }
+
+    /* Quick Matrix Summary */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .summary-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .summary-head h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .summary-head span {
+      font-size: 0.84rem;
+      color: var(--ink-subtle);
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 680px;
+    }
+    thead th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+    }
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 0.82rem;
+      padding: 20px 24px 32px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 980px) {
+      .hub-grid {
+        grid-template-columns: 1fr;
+      }
+      .portal-btn {
+        min-height: auto;
+      }
+    }
+    @media (max-width: 640px) {
+      .hero { padding: 26px 22px; }
+      .container { padding: 24px 16px 48px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Hero -->
+    <header class="hero">
+      <div class="eyebrow">Low-Cost Physical AI &amp; VLA Robotics Briefs · 2026-12-25</div>
+      <h1>저가형 VLA · RL 모바일 로봇 플랫폼 브리프</h1>
+      <p>
+        연구실·개발자 관점에서 <strong>바퀴형 베이스(UGV02)</strong>, <strong>소형 사족보행(Mini Pupper 4Q · Pupper v3 · DOGZILLA)</strong>,
+        <strong>초소형 이족보행(Microduck)</strong> 3가지 플랫폼을 비교·정리한 기술 브리프 허브입니다.
+        아래 큰 카드 버튼을 눌러 각 상세 브리프로 바로 이동하세요.
+      </p>
+    </header>
+
+    <!-- 3 Large Entry Buttons -->
+    <section class="hub-grid" aria-label="브리프 선택">
+
+      <!-- Button 1: UGV02 Wheeled -->
+      <a class="portal-btn portal-wheel" href="./ugv02/">
+        <div class="portal-top">
+          <div class="portal-icon" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="8" rx="2"/>
+              <path d="M7 7V5h10v2"/>
+              <circle cx="6.5" cy="17.5" r="2.2"/>
+              <circle cx="12" cy="17.5" r="2.2"/>
+              <circle cx="17.5" cy="17.5" r="2.2"/>
+            </svg>
+          </div>
+          <span class="portal-badge">바퀴형 6×4 섀시</span>
+        </div>
+        <div class="portal-kicker">01 · Wheeled Mobile Base</div>
+        <h2 class="portal-title">Waveshare UGV02 &amp; 저가형 VLA 베이스</h2>
+        <p class="portal-desc">
+          200만 원 이하 제어보드 내장형 5종 비교, UGV02 ($149.99) 미니 PC 연동 세팅 체크리스트, JSON 시리얼 API 치트시트, ROS 2/AI 유튜브 8편 및 R550 공식 PDF 뷰어.
+        </p>
+        <div class="spec-pills">
+          <span class="spec-pill">$149.99</span>
+          <span class="spec-pill">페이로드 4kg</span>
+          <span class="spec-pill">ESP32 PID · JSON</span>
+          <span class="spec-pill">유튜브 8 · PDF</span>
+        </div>
+        <div class="portal-cta">
+          <span>UGV02 브리프 열기</span>
+          <span class="cta-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Button 2: Low-Cost Quadruped -->
+      <a class="portal-btn portal-quad" href="./quadruped/">
+        <div class="portal-top">
+          <div class="portal-icon" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="5" y="7" width="13" height="6" rx="2"/>
+              <path d="M18 8l3-2v4l-3 1"/>
+              <path d="M7 13l-1.5 6"/>
+              <path d="M10 13l-0.5 6"/>
+              <path d="M14 13l0.5 6"/>
+              <path d="M17 13l1.5 6"/>
+            </svg>
+          </div>
+          <span class="portal-badge">소형 4족보행</span>
+        </div>
+        <div class="portal-kicker">02 · Desktop Quadrupeds</div>
+        <h2 class="portal-title">소형 · 저가 사족보행 비교 &amp; VLA/RL 전략</h2>
+        <p class="portal-desc">
+          Mini Pupper 4 / 4Q(UNO Q), Stanford Pupper v3(QDD), DOGZILLA, Bittle X, Go2 Air 3계층 비교와 UGV02 연계 Cross-Embodiment VLA 전략, 유튜브 9편 및 HF 샌드박스.
+        </p>
+        <div class="spec-pills">
+          <span class="spec-pill">$239 ~ $458+</span>
+          <span class="spec-pill">12-DOF · QDD 비교</span>
+          <span class="spec-pill">Sim-to-Real RL</span>
+          <span class="spec-pill">유튜브 9 · 샌드박스</span>
+        </div>
+        <div class="portal-cta">
+          <span>소형 4족보행 브리프 열기</span>
+          <span class="cta-arrow">→</span>
+        </div>
+      </a>
+
+      <!-- Button 3: Microduck Biped -->
+      <a class="portal-btn portal-biped" href="./microduck/">
+        <div class="portal-top">
+          <div class="portal-icon" aria-hidden="true">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="6.5" r="3"/>
+              <path d="M15 6.5l3.5 1-3.5 1"/>
+              <path d="M9.5 9.5h5l1 5.5h-7z"/>
+              <path d="M10.5 15v5h-2"/>
+              <path d="M13.5 15v5h2"/>
+            </svg>
+          </div>
+          <span class="portal-badge">15-DOF 이족보행</span>
+        </div>
+        <div class="portal-kicker">03 · Open-Source Biped</div>
+        <h2 class="portal-title">Pollen × HF Microduck ($399) 완전 총정리</h2>
+        <p class="portal-desc">
+          한국 직배송·옵션팩·리드타임, 실제 후기 및 서보 백래시 주의점, Rust <code>robotd</code> + Isaac Lab 3.0 / Newton / BAM 스택, 관련 논문 PDF 3편, Microduck Arena 및 유튜브 8편.
+        </p>
+        <div class="spec-pills">
+          <span class="spec-pill">$399 완조립</span>
+          <span class="spec-pill">15-DOF · 800g</span>
+          <span class="spec-pill">Rust · Isaac/BAM</span>
+          <span class="spec-pill">논문 3 PDF · Arena</span>
+        </div>
+        <div class="portal-cta">
+          <span>Microduck 브리프 열기</span>
+          <span class="cta-arrow">→</span>
+        </div>
+      </a>
+
+    </section>
+
+    <!-- Quick Overview Table -->
+    <section class="summary-card">
+      <div class="summary-head">
+        <h2>한눈에 보는 3개 플랫폼 역할 분담</h2>
+        <span>연구 목적·예산·탑재 연산에 따른 선택 가이드</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>플랫폼</th>
+              <th>대표 모델 &amp; 가격</th>
+              <th>핵심 강점</th>
+              <th>주요 연구 활용처</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="dot" style="background:var(--teal);"></span><strong>바퀴형 베이스</strong></td>
+              <td>Waveshare UGV02 ($149.99)</td>
+              <td>4kg 페이로드, 미니 PC·카메라 직결, 장시간 저발열</td>
+              <td>실내 장거리 VLN/VLA, 텔레옵 데이터 수집, 다대 군집</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:var(--purple);"></span><strong>소형 4족보행</strong></td>
+              <td>Mini Pupper 4Q ($429~) / Pupper v3</td>
+              <td>경량 안전 탐색, HRI 표정·음성, QDD 토크 보행(v3)</td>
+              <td>Safe Online RL, Gait-Jitter 강인성, Cross-Embodiment 전이</td>
+            </tr>
+            <tr>
+              <td><span class="dot" style="background:var(--amber);"></span><strong>초소형 이족보행</strong></td>
+              <td>Pollen × HF Microduck ($399)</td>
+              <td>15-DOF 완조립, 50Hz Rust ONNX, Isaac Lab + BAM 생태계</td>
+              <td>저가 이족 Sim-to-Real, 백래시 온라인 적응, 멀티 이족 HRI</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Low-Cost Physical AI &amp; VLA Robot Briefs Hub · Hosted on GitHub Pages
+  </footer>
+</body>
+</html>

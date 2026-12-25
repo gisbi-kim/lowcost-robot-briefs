@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pollen Robotics × Hugging Face Microduck 완전 총정리 브리프</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-alt: #f0f2f6;
+      --ink: #111827;
+      --ink-muted: #4b5563;
+      --ink-subtle: #6b7280;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --accent: #0f4c81;
+      --accent-soft: #e8f1fa;
+      --accent-2: #0d9488;
+      --accent-2-soft: #e6f7f5;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --purple: #5b21b6;
+      --purple-soft: #f3e8ff;
+      --danger: #991b1b;
+      --danger-soft: #fee2e2;
+      --code-bg: #0f172a;
+      --code-fg: #f8fafc;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.66;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Nav */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+    .nav-links {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 8px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .nav-links a:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 48%, #0f4c81 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 36px 36px 32px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 34px;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::after {
+      content: "";
+      position: absolute;
+      right: -70px;
+      top: -70px;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.34) 0%, rgba(245, 158, 11, 0) 70%);
+      pointer-events: none;
+    }
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(1.65rem, 3vw, 2.3rem);
+      line-height: 1.24;
+      letter-spacing: -0.025em;
+    }
+    .hero p {
+      margin: 0 0 24px;
+      max-width: 850px;
+      color: rgba(255, 255, 255, 0.87);
+      font-size: 0.98rem;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+    }
+    .kpi {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 12px;
+      padding: 13px 15px;
+    }
+    .kpi-label {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 3px;
+    }
+    .kpi-val {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    /* Section Headings */
+    section {
+      margin-bottom: 44px;
+      scroll-margin-top: 76px;
+    }
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 8px;
+    }
+    .section-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .sec-num {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #ffffff;
+      background: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .section-sub {
+      font-size: 0.86rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+      gap: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      vertical-align: middle;
+    }
+    .badge-primary { background: var(--accent-soft); color: var(--accent); }
+    .badge-teal { background: var(--accent-2-soft); color: var(--accent-2); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-warn { background: var(--gold-soft); color: var(--gold); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-gray { background: var(--surface-alt); color: var(--ink-muted); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+      min-width: 720px;
+    }
+    thead th {
+      background: #162436;
+      color: #ffffff;
+      text-align: left;
+      padding: 13px 15px;
+      font-weight: 700;
+      font-size: 0.83rem;
+      white-space: nowrap;
+    }
+    tbody td {
+      padding: 13px 15px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.highlight-row { background: #f0f7ff; }
+    tbody tr:hover { background: #f8fafc; }
+
+    /* Callouts */
+    .callout-warn {
+      background: var(--gold-soft);
+      border: 1px solid #fcd34d;
+      border-left: 4px solid var(--gold);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.89rem;
+      color: #78350f;
+      margin-top: 16px;
+    }
+    .callout-info {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 0.89rem;
+      color: #1e3a8a;
+      margin-top: 16px;
+    }
+
+    /* Pack Cards */
+    .pack-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-sm);
+    }
+    .pack-card.featured {
+      border-color: var(--accent);
+      background: #f4f9ff;
+    }
+    .pack-price {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+    .pack-desc {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Pros / Cons Boxes */
+    .pros-box {
+      background: #f0fdfa;
+      border: 1px solid #99f6e4;
+      border-left: 4px solid var(--accent-2);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .cons-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+    }
+    .pros-box h3, .cons-box h3 {
+      margin: 0 0 12px;
+      font-size: 1.03rem;
+    }
+    .pros-box ul, .cons-box ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.89rem;
+      display: grid;
+      gap: 8px;
+    }
+
+    /* Code blocks */
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--code-bg);
+      color: var(--code-fg);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      margin: 8px 0;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .copy-btn.copied { background: var(--accent-2); border-color: var(--accent-2); }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      overflow-x: auto;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+    .diagram-box svg {
+      width: 100%;
+      min-width: 760px;
+      height: auto;
+      display: block;
+    }
+
+    /* Filter Pills */
+    .filter-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Video Cards */
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 20px;
+    }
+    .video-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .video-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+    .video-card.hidden { display: none; }
+    .video-frame-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      background: #0b1120;
+    }
+    .video-frame-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .video-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+    }
+    .video-title {
+      margin: 0;
+      font-size: 0.99rem;
+      font-weight: 800;
+      line-height: 1.35;
+      color: var(--ink);
+    }
+    .video-desc {
+      margin: 0;
+      font-size: 0.87rem;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+    .video-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 4px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .btn-primary:hover {
+      background: #0b3a63;
+      color: #ffffff;
+    }
+    .btn.copied {
+      background: var(--accent-2);
+      border-color: var(--accent-2);
+      color: #ffffff;
+    }
+
+    /* Paper / Case Cards */
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--purple);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .paper-card h3 {
+      margin: 0;
+      font-size: 1rem;
+      line-height: 1.35;
+    }
+    .paper-meta {
+      font-size: 0.8rem;
+      color: var(--ink-subtle);
+      font-weight: 600;
+    }
+    .paper-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--ink-muted);
+      flex: 1;
+    }
+
+    /* Embedded PDF / Docs Viewer */
+    .doc-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .doc-tab {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .doc-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .doc-panel { display: none; }
+    .doc-panel.active { display: block; }
+    .doc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 16px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-bottom: none;
+      border-radius: var(--radius) var(--radius) 0 0;
+      font-size: 0.86rem;
+    }
+    .doc-iframe {
+      width: 100%;
+      height: 680px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 var(--radius) var(--radius);
+      background: #ffffff;
+      display: block;
+    }
+
+    /* Link Directory */
+    .link-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      transition: border-color 0.15s;
+    }
+    .link-item:hover { border-color: var(--accent); }
+    .link-title {
+      font-weight: 700;
+      font-size: 0.91rem;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .link-title:hover { color: var(--accent); text-decoration: underline; }
+    .link-url {
+      font-size: 0.77rem;
+      color: var(--ink-subtle);
+      word-break: break-all;
+      margin-top: 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .link-note {
+      font-size: 0.81rem;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--ink-subtle);
+      font-size: 0.82rem;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 24px 20px; }
+      .video-grid { grid-template-columns: 1fr; }
+      .doc-iframe { height: 500px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <a href="../" style="text-decoration:none;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:8px;font-size:0.8rem;font-weight:700;margin-right:4px;">← 전체 홈</a>
+        <span class="brand-dot"></span>
+        Microduck 완전 총정리 · Pollen Robotics × Hugging Face
+      </div>
+      <nav class="nav-links">
+        <a href="#buy">구매 · 배송</a>
+        <a href="#specs">하드웨어 스펙</a>
+        <a href="#reviews">후기 · 장단점</a>
+        <a href="#sw">SW · 프레임워크</a>
+        <a href="#papers">논문 · 개발사례</a>
+        <a href="#videos">유튜브 (8)</a>
+        <a href="#docs">PDF · Arena 뷰어</a>
+        <a href="#links">링크 모음</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-eyebrow">Open-Source Physical AI Biped Dossier · 2026-12-25</div>
+      <h1>Microduck ($399) 완전 총정리: 구매·후기·Rust/RL 스택·논문·개발사례</h1>
+      <p>
+        Hugging Face 산하 <strong>Pollen Robotics</strong>가 2026년 8월 공개해 첫날 $260만 주문을 돌파하고
+        NVIDIA GTC Berlin 키노트 무대에 오른 초소형 15-DOF 이족보행 로봇 <strong>Microduck</strong>.
+        국내 구매·배송 리드타임부터 실제 개발자/커뮤니티 후기, Rust <code>robotd</code> + <code>mjlab</code> + <strong>Isaac Lab 3.0 / Newton / BAM</strong> Sim-to-Real 스택,
+        관련 논문·개발 사례, 유튜브 영상 및 PDF 임베드까지 한 페이지에 모았다.
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">공식 프리오더가</div>
+          <div class="kpi-val">$399 (세금·배송 별도)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">크기 · 무게 · DOF</div>
+          <div class="kpi-val">25cm · ~800g · 15-DOF</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">온보드 연산 · 제어</div>
+          <div class="kpi-val">RK3566 Linux · 50Hz RL</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">핵심 SW 스택</div>
+          <div class="kpi-val">Rust robotd · ONNX</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">신규 주문 출고 시점</div>
+          <div class="kpi-val">2027년 4~6월 (색상별)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 1: Where to Buy & Shipping -->
+    <section id="buy">
+      <div class="section-head">
+        <h2><span class="sec-num">01</span> 어디서 사나? 구매처 · 옵션 팩 · 한국 배송 및 리드타임</h2>
+        <span class="section-sub">2026년 12월 17일 Pollen Store 공식 배송 정책 기준</span>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:18px;">
+        <div class="pack-card featured">
+          <span class="badge badge-primary" style="align-self:flex-start;">본체 (완조립 출고)</span>
+          <div class="pack-price">$399</div>
+          <strong>Microduck 본체</strong>
+          <p class="pack-desc">완조립 로봇 본체 + 게임패드 컨트롤러 + 탈착식 배터리 + 기본 7종 학습 동작 탑재. 4가지 색상(Cream, Graphite, Lavender, Sky).</p>
+        </div>
+        <div class="pack-card">
+          <span class="badge badge-purple" style="align-self:flex-start;">연구실 강력 추천</span>
+          <div class="pack-price">$119</div>
+          <strong>Dev Pack</strong>
+          <p class="pack-desc"><strong>예비 서보 모터 3개</strong> + 모터 케이블 5개 + 배터리 2개 + 듀얼 충전기 + NFC 태그 10장 + HF 크레딧 + 드라이버/나사 세트.</p>
+        </div>
+        <div class="pack-card">
+          <span class="badge badge-teal" style="align-self:flex-start;">배터리 확장</span>
+          <div class="pack-price">$39</div>
+          <strong>Charger Pack</strong>
+          <p class="pack-desc">듀얼 충전기 + 예비 NP-F550 스타일 탈착식 배터리 2개. 장시간 실험·데모 시 교체 운용용.</p>
+        </div>
+        <div class="pack-card">
+          <span class="badge badge-warn" style="align-self:flex-start;">인터랙션·트릭</span>
+          <div class="pack-price">$39</div>
+          <strong>Accessory Pack</strong>
+          <p class="pack-desc">레이저 포인터 + 롤러 스케이트 2개 + 축구공 + NFC 폴라로이드 + NFC 태그 10장 (모드 전환용).</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-top:0;font-size:1.02rem;">공식 구매 채널 &amp; 한국 배송 여부</h3>
+            <ul style="margin:0;padding-left:18px;font-size:0.9rem;color:var(--ink-muted);display:grid;gap:7px;">
+              <li><strong>단독 공식 구매처:</strong> <a href="https://store.pollen-robotics.com/products/microduck" target="_blank" rel="noopener">Pollen Robotics 공식 스토어</a> (Amazon·알리익스프레스 정식 입점 없음).</li>
+              <li><strong>한국 직배송 지원:</strong> 공식 스토어 런칭 대상국에 <strong>South Korea(대한민국)</strong>가 명시되어 있음 (US/Canada/EU/UK/Norway/Switzerland/Japan/South Korea).</li>
+              <li><strong>대량/연구실 B2B 주문:</strong> 10대 이상 주문 또는 기관 견적·송금은 <code>sales@pollen-robotics.com</code>으로 별도 문의 가능.</li>
+              <li><strong>취소/환불 규정:</strong> 출고(dispatch) 전에는 배송비 포함 <strong>전액 취소·환불 가능</strong>. 제품 보증은 배송일로부터 1년 제한 보증(낙상·오사용 파손 제외).</li>
+            </ul>
+          </div>
+          <div>
+            <h3 style="margin-top:0;font-size:1.02rem;">현재 주문 시 예상 출고 일정 &amp; 관세 체크</h3>
+            <ul style="margin:0;padding-left:18px;font-size:0.9rem;color:var(--ink-muted);display:grid;gap:7px;">
+              <li><strong>신규 프리오더 리드타임 (2026-12-17 정책):</strong>
+                <br/>• <strong>Graphite / Lavender:</strong> 2027년 4월 초 출고
+                <br/>• <strong>Sky:</strong> 2027년 5월 중순 출고
+                <br/>• <strong>Cream:</strong> 2027년 6월 중순 출고
+              </li>
+              <li><strong>관·부가세:</strong> $399(본체) + 배송비 기준 국내 목록통관 한도를 초과하므로 <strong>수입 부가세 10% 및 관세/통관 수수료</strong>가 수령 시 별도 부과됨.</li>
+              <li><strong>당장 못 기다린다면?</strong> 오픈소스 전신인 <strong>Open Duck Mini v2</strong>(부품 BOM 약 €398 / 3D 프린팅 DIY, Feetech STS3215 + RPi Zero 2W/Pi 5) 또는 브라우저/로컬 <code>duck-sim</code>(MuJoCo)으로 하드웨어 없이 오늘 바로 정책 학습 시작 가능.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Hardware Specs & Lineage -->
+    <section id="specs">
+      <div class="section-head">
+        <h2><span class="sec-num">02</span> 하드웨어 스펙 &amp; 계보 (Disney BDX → Open Duck Mini → Microduck)</h2>
+        <span class="section-sub">실패해도 안 망가지고 싸게 고치는 "실패 비용 최소화" 설계 철학</span>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>항목</th>
+              <th>Pollen Robotics Microduck (상용 완제품)</th>
+              <th>Open Duck Mini v2 (오픈소스 DIY 전신)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>가격 / 조달</strong></td>
+              <td><strong>$399</strong> (완조립 프리오더, 부품 단품 합산가보다 저렴한 수준)</td>
+              <td>부품 BOM 약 €398 (~$400) + 3D 프린팅 + 1~3개월 직접 제작</td>
+            </tr>
+            <tr>
+              <td><strong>크기 / 무게</strong></td>
+              <td>높이 <strong>25 cm</strong> · 무게 <strong>780~825 g</strong> (책상 위 운용 최적화)</td>
+              <td>높이 약 42 cm (다리 편 기준)</td>
+            </tr>
+            <tr>
+              <td><strong>자유도 (DOF)</strong></td>
+              <td><strong>15-DOF</strong> (다리 각 5-DOF × 2 + 목/머리/부리 5-DOF, 30° 개폐 부리 집기)</td>
+              <td>15~16-DOF (다리 10 + 머리/목 4~5 + 안테나)</td>
+            </tr>
+            <tr>
+              <td><strong>구동 / 구조</strong></td>
+              <td>15개 로컬 고토크 저소음 스마트 서보 + 알루미늄 합금 보강 관절(다리·허리·목) + 친환경 PLA 셸</td>
+              <td>Feetech STS3215 / Dynamixel XL330 서보 + PLA/TPU 3D 프린팅 프레임</td>
+            </tr>
+            <tr>
+              <td><strong>연산 보드</strong></td>
+              <td><strong>Rockchip RK3566</strong> (AI NPU 내장), 1GB RAM, 32GB 스토리지, Linux · 50Hz 온보드 정책 루프</td>
+              <td>Raspberry Pi Zero 2W 또는 Raspberry Pi 4/5</td>
+            </tr>
+            <tr>
+              <td><strong>센서 · I/O</strong></td>
+              <td>전면 광각 카메라, <strong>8×8 ToF 깊이 LiDAR</strong>, <strong>듀얼 IMU</strong>, 마이크, 스피커, <strong>NFC 리더</strong>, Wi-Fi, Bluetooth</td>
+              <td>IMU + 발바닥 접촉 스위치 (카메라/라이다는 선택)</td>
+            </tr>
+            <tr>
+              <td><strong>배터리</strong></td>
+              <td>탈착식 <strong>NP-F550</strong> 카메라 규격 배터리팩 (~2,600 mAh) + 꼬리 전원 스위치</td>
+              <td>18650 × 2셀 (2S BMS)</td>
+            </tr>
+            <tr>
+              <td><strong>오픈소스 범위</strong></td>
+              <td><strong>소프트웨어 전체 Apache-2.0</strong> (기구 CAD·PCB 하드웨어 설계도는 비공개)</td>
+              <td>하드웨어 CAD(Onshape/STL)·BOM·배선·SW 전체 오픈소스 (Apache-2.0)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout-info">
+        <strong>왜 $399가 파괴적인 가격인가?</strong>
+        초기 프로토타입 개발자 증언에 따르면, 동급 스마트 서보(예: Dynamixel XL330) 15개만 미국에서 소매로 사도 쿠폰 포함 <strong>$415</strong>가 넘는다. 여기에 RK3566 보드·카메라·8×8 ToF LiDAR·듀얼 IMU·알루미늄 관절·배터리·게임패드까지 포함해 $399에 내놓은 건, 연구실/개발자 입장에서 <strong>직접 부품 사서 만드는 것보다 완제품을 사는 게 더 싼 역전 가격</strong>이다.
+      </div>
+    </section>
+
+    <!-- Section 3: Reviews, Pros & Cons -->
+    <section id="reviews">
+      <div class="section-head">
+        <h2><span class="sec-num">03</span> 실제 후기 · 커뮤니티 평가 · 현실적 한계 (필독)</h2>
+        <span class="section-sub">Reddit r/robotics · TechXReviews · Hardware Form · Stanase 국내 제작기 종합</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="pros-box">
+          <h3 style="color:var(--accent-2);">👍 호평받는 핵심 강점</h3>
+          <ul>
+            <li><strong>현존 최저가 완성형 Sim-to-Real 루프:</strong> 2만~10만 달러짜리 휴머노이드 대신 $399, 800g으로 "넘어지고, 부리로 집고, 스스로 일어나는" 전체 RL 파이프라인을 책상 위에서 돌릴 수 있다.</li>
+            <li><strong>모니터 옆에서 돌릴 만큼 조용하고 탄탄한 기구:</strong> 단순 플라스틱이 아니라 하중이 걸리는 다리·허리·목 관절을 알루미늄 합금으로 보강했고, 서보 소음이 낮으며 모듈형 분해·수리가 쉽다(TechXReviews 8.1/10).</li>
+            <li><strong>투명하고 현대적인 SW 스택:</strong> 클라우드 종속 없이 로컬에서 50Hz ONNX 정책을 실행하며, Rust 기반 전체 소스가 열려 있어 해킹·개조 자유도가 높다.</li>
+            <li><strong>하드웨어 없어도 시작 가능:</strong> <code>scripts/duck-sim</code>으로 실제 데몬(<code>robotd</code>)을 MuJoCo 시뮬레이터에 물려 테스트하거나 <strong>Microduck Arena</strong>에서 전 세계 개발자와 정책 레이싱 가능.</li>
+            <li><strong>기본 탑재 7종 동작 + NFC 인터랙션:</strong> 걷기, 앉기, 웅크리기, 롤러스케이트, 부리로 물건 집기, 자동 기립(fall recovery), 축구 킥이 기본 탑재되고 NFC 태그 터치로 모드 즉시 전환.</li>
+          </ul>
+        </div>
+
+        <div class="cons-box">
+          <h3 style="color:var(--gold);">⚠️ 솔직한 단점 &amp; 연구자가 주의할 리스크</h3>
+          <ul>
+            <li><strong>RL 제어 시 서보 백래시(유격) 및 마모 불가피:</strong> Reddit r/robotics 및 Open Duck 경험자들의 공통 경고. 저가/소형 서보에 고주파 RL 정책을 물리면 기어 백래시가 빠르게 커지고 모터가 잘 망가진다. <strong>연구실 구매 시 예비 모터 3개가 든 Dev Pack($119)은 사실상 필수.</strong></li>
+            <li><strong>온보드 1GB RAM / RK3566 한계:</strong> 경량 ONNX 보행 정책(50Hz)은 거뜬하지만, <strong>온보드에서 무거운 VLM/VLA 추론은 불가능</strong>하다. VLA 실험을 하려면 Wi-Fi/MQTT/WebRTC로 외부 GPU 서버에 오프로딩해야 한다.</li>
+            <li><strong>오픈소스 하드웨어가 아님:</strong> SW는 Apache-2.0이지만 기구 CAD·PCB는 비공개다. 향후 예비 부품 공급망이 제조사에 종속된다는 점이 커뮤니티의 주요 우려.</li>
+            <li><strong>완성형 소비자 펫이 아닌 '개발자 해커 플랫폼':</strong> 컴패니언 앱과 모션 디테일은 계속 다듬어지는 중이며, 2026년 8월 런칭 직후 수요 폭주 + Nvidia 인수 논의 보도 등으로 인해 배송 지연(2027년 4~6월) 리스크가 존재한다.</li>
+            <li><strong>이족보행의 극도로 민감한 영점·COM 오차:</strong> 4족과 달리 이족은 미세한 무게중심(COM) 틀어짐이나 나사 풀림, 서보 영점 오차만으로도 바로 넘어져 Sim-to-Real 실패로 직결된다.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Software Stack & Frameworks -->
+    <section id="sw">
+      <div class="section-head">
+        <h2><span class="sec-num">04</span> 소프트웨어 아키텍처 &amp; 지원 프레임워크 총정리</h2>
+        <span class="section-sub">프레임워크 없는 순수 Rust 런타임 + MuJoCo(mjlab) · Isaac Lab 3.0 · Newton · BAM</span>
+      </div>
+
+      <!-- Inline SVG Architecture Diagram -->
+      <div class="diagram-box">
+        <svg viewBox="0 0 980 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Microduck Sim-to-Real 및 온보드 Rust 아키텍처 다이어그램">
+          <defs>
+            <marker id="ar-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f4c81"/>
+            </marker>
+            <marker id="ar-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488"/>
+            </marker>
+            <marker id="ar-p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#5b21b6"/>
+            </marker>
+          </defs>
+
+          <!-- Zone 1: Sim & RL Training -->
+          <rect x="12" y="14" width="298" height="280" rx="14" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.6"/>
+          <text x="28" y="38" font-size="12" font-weight="800" fill="#5b21b6">1. SIMULATION &amp; RL TRAINING (GPU)</text>
+
+          <rect x="26" y="54" width="270" height="72" rx="9" fill="#ffffff" stroke="#8b5cf6"/>
+          <text x="38" y="76" font-size="12.5" font-weight="800" fill="#111827">공식: microduck_rl (mjlab / MuJoCo Warp)</text>
+          <text x="38" y="95" font-size="11" fill="#4b5563">• 50Hz PPO + Domain Randomization</text>
+          <text x="38" y="112" font-size="11" fill="#4b5563">• uv run publish → HF Hub + Arena 출전</text>
+
+          <rect x="26" y="138" width="270" height="74" rx="9" fill="#ffffff" stroke="#8b5cf6"/>
+          <text x="38" y="160" font-size="12.5" font-weight="800" fill="#111827">NVIDIA: Isaac Lab 3.0 + Newton + RTX Spark</text>
+          <text x="38" y="179" font-size="11" fill="#4b5563">• 4,096+ 병렬 환경 + 험지/인지 장애물 코스</text>
+          <text x="38" y="196" font-size="11" fill="#4b5563">• AI 에이전트(Hermes/Astra) USD 씬 자동 생성</text>
+
+          <rect x="26" y="224" width="270" height="56" rx="9" fill="#fef3c7" stroke="#f59e0b"/>
+          <text x="38" y="246" font-size="12" font-weight="800" fill="#92400e">핵심 Sim-to-Real: BAM (Better Actuator Models)</text>
+          <text x="38" y="264" font-size="10.8" fill="#78350f">서보 명령 지연 + 기어 백래시 + 배터리 전압 강하 모델링</text>
+
+          <!-- Zone 2: Artifact / Hub -->
+          <rect x="344" y="54" width="186" height="196" rx="12" fill="#f0f7ff" stroke="#0f4c81" stroke-width="1.8"/>
+          <text x="360" y="80" font-size="12.5" font-weight="800" fill="#0f4c81">2. DEPLOY PACKAGE</text>
+          <rect x="358" y="96" width="158" height="44" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="368" y="114" font-size="11.5" font-weight="800" fill="#111827">policy.onnx</text>
+          <text x="368" y="130" font-size="10" fill="#4b5563">Obs normalizer 내장</text>
+
+          <rect x="358" y="150" width="158" height="40" rx="7" fill="#ffffff" stroke="#93c5fd"/>
+          <text x="368" y="168" font-size="11.5" font-weight="800" fill="#111827">manifest.json (v2)</text>
+          <text x="368" y="182" font-size="10" fill="#4b5563">관절 매핑 · 제어 메타</text>
+
+          <rect x="358" y="199" width="158" height="38" rx="7" fill="#0f4c81"/>
+          <text x="437" y="216" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">Hugging Face Hub /</text>
+          <text x="437" y="230" text-anchor="middle" font-size="10.5" fill="#bae6fd">Microduck Arena 검증</text>
+
+          <!-- Zone 3: On-board Rust OS -->
+          <rect x="564" y="14" width="404" height="280" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.6"/>
+          <text x="580" y="38" font-size="12" font-weight="800" fill="#0d9488">3. ON-BOARD MICRODUCK OS (RK3566 · Pure Rust, No ROS)</text>
+
+          <rect x="580" y="54" width="182" height="104" rx="9" fill="#ffffff" stroke="#0d9488" stroke-width="1.6"/>
+          <text x="592" y="76" font-size="13" font-weight="800" fill="#111827">robotd (핵심 데몬)</text>
+          <text x="592" y="96" font-size="11" fill="#4b5563">• 50Hz ONNX 추론 루프</text>
+          <text x="592" y="114" font-size="11" fill="#4b5563">• 15개 서보 버스 + 듀얼 IMU</text>
+          <text x="592" y="132" font-size="11" fill="#4b5563">• duck-sim(MuJoCo) 동일 구동</text>
+          <text x="592" y="149" font-size="10.5" font-weight="700" fill="#0d9488">※ 걷기/롤러/기립 정책 핫스왑</text>
+
+          <rect x="776" y="54" width="176" height="104" rx="9" fill="#ffffff" stroke="#5eead4"/>
+          <text x="788" y="76" font-size="12.5" font-weight="800" fill="#111827">보조 데몬 군 (Rust)</text>
+          <text x="788" y="96" font-size="10.8" fill="#4b5563">• mediad / uyvy (카메라·음성)</text>
+          <text x="788" y="114" font-size="10.8" fill="#4b5563">• configd / netpadd (패드·설정)</text>
+          <text x="788" y="132" font-size="10.8" fill="#4b5563">• updater (롤백 가능 OTA)</text>
+          <text x="788" y="149" font-size="10.8" fill="#4b5563">• mqttd (클라우드 에이전트)</text>
+
+          <rect x="580" y="172" width="372" height="52" rx="9" fill="#162436"/>
+          <text x="594" y="194" font-size="12" font-weight="800" fill="#ffffff">개발자 CLI &amp; 외부 두뇌 연동 인터페이스</text>
+          <text x="594" y="213" font-size="10.8" fill="#cbd5e1">robotctl (SSH/Wi-Fi) · duckctl (BLE 네트워크 없이 제어) · MQTT / MCP / VLA 서버 오프로딩</text>
+
+          <rect x="580" y="236" width="372" height="44" rx="9" fill="#ffffff" stroke="#cbd5e1"/>
+          <text x="594" y="255" font-size="11.5" font-weight="800" fill="#0f4c81">하드웨어 레이어 (15-DOF · 8×8 ToF LiDAR · 광각 카메라 · NFC · 2×IMU)</text>
+          <text x="594" y="272" font-size="10.5" fill="#4b5563">NFC 태그 터치로 모드 전환 · 게임패드 B 버튼 부리 집기 · 넘어지면 기립 정책 자동 호출</text>
+
+          <!-- Arrows -->
+          <line x1="310" y1="145" x2="341" y2="145" stroke="#5b21b6" stroke-width="2.2" marker-end="url(#ar-p)"/>
+          <line x1="530" y1="145" x2="561" y2="145" stroke="#0f4c81" stroke-width="2.2" marker-end="url(#ar-b)"/>
+        </svg>
+      </div>
+
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>SW / 프레임워크</th>
+              <th>역할 &amp; 기술 스택</th>
+              <th>핵심 특징</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td><strong>pollen-robotics/microduck</strong><br/><span class="badge badge-primary">공식 온보드 런타임</span></td>
+              <td><strong>Pure Rust (No ROS)</strong> 단일 워크스페이스<br/><code>robotd</code>, <code>mediad</code>, <code>configd</code>, <code>netpadd</code>, <code>updater</code></td>
+              <td>1GB RAM RK3566에서 50Hz 제어 루프를 가볍고 결정론적으로 돌리기 위해 ROS 대신 순수 Rust 데몬 채택. <code>duckctl</code>로 Wi-Fi·SSH 없이 블루투스 직접 제어 가능.</td>
+            </tr>
+            <tr>
+              <td><strong>pollen-robotics/microduck_rl</strong><br/><span class="badge badge-purple">공식 RL 학습</span></td>
+              <td><strong>mjlab (MuJoCo Warp)</strong> + PPO + ONNX Export</td>
+              <td>50Hz 정책 학습 + 도메인 랜덤화. <code>uv run publish</code> 한 줄로 observation normalizer가 포함된 <code>policy.onnx</code> + <code>manifest.json</code>을 Hugging Face Hub에 바로 게시.</td>
+            </tr>
+            <tr>
+              <td><strong>NVIDIA Isaac Lab 3.0 + Newton</strong><br/><span class="badge badge-teal">대규모 GPU 학습</span></td>
+              <td>NVIDIA Isaac Sim 6.2 + Isaac Lab + <strong>Newton (GPU 물리엔진)</strong></td>
+              <td>4,096개 이상 병렬 환경 학습, 험지·장애물·비전 인지 과제 확장, <strong>BAM(Better Actuator Models)</strong> 네이티브 통합. RTX Spark 로컬 검증 워크플로우 공식 제공.</td>
+            </tr>
+            <tr>
+              <td><strong>Microduck Arena</strong><br/><span class="badge badge-warn">온라인 벤치마크</span></td>
+              <td>Hugging Face Spaces 기반 서버사이드 자동 평가 리그</td>
+              <td>실물 로봇 없이도 HF Hub에 올린 <code>policy.onnx</code>를 서버 시뮬레이터로 공정 채점·레이싱·리더보드 경쟁.</td>
+            </tr>
+            <tr>
+              <td><strong>EMQX <code>mqttd</code> + Device Agent / MCP</strong><br/><span class="badge badge-gray">엣지-클라우드 VLA</span></td>
+              <td>MQTT 브로커 + 클라우드 VLM/LLM 에이전트 오프로딩</td>
+              <td>RK3566의 1GB RAM 한계를 넘어 클라우드/연구실 GPU의 LLM·VLM 두뇌를 Microduck의 <code>robotd</code>에 연결하는 표준 패턴.</td>
+            </tr>
+            <tr>
+              <td><strong><code>scripts/duck-sim</code></strong><br/><span class="badge badge-gray">디지털 트윈</span></td>
+              <td>실제 Rust 데몬 ↔ MuJoCo 바디 직결</td>
+              <td>로봇 1대 또는 4대를 가상 머신처럼 띄워 실제 배포용 <code>robotd</code> 코드·OTA·다중 로봇 상호작용을 하드웨어 없이 사전 검증.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1.02rem;">개발자 핵심 워크플로우 &amp; CLI 치트시트</h3>
+        <div class="grid-2">
+          <div>
+            <div style="font-size:0.81rem;font-weight:700;color:var(--ink-subtle);">1) 실물 없이 실제 데몬(robotd)을 MuJoCo에 물려 시뮬레이션</div>
+            <div class="code-row">
+              <code>git clone https://github.com/pollen-robotics/microduck &amp;&amp; ./scripts/duck-sim</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/pollen-robotics/microduck && ./scripts/duck-sim">복사</button>
+            </div>
+            <div style="font-size:0.81rem;font-weight:700;color:var(--ink-subtle);margin-top:10px;">2) 공식 RL 학습 &amp; Hugging Face Hub / Arena 정책 배포</div>
+            <div class="code-row">
+              <code>git clone https://github.com/pollen-robotics/microduck_rl &amp;&amp; uv run publish</code>
+              <button class="copy-btn" data-copy="git clone https://github.com/pollen-robotics/microduck_rl && uv run publish">복사</button>
+            </div>
+          </div>
+          <div>
+            <div style="font-size:0.81rem;font-weight:700;color:var(--ink-subtle);">3) 블루투스(BLE)로 네트워크/SSH 없이 랩톱에서 직접 제어</div>
+            <div class="code-row">
+              <code>duckctl --help   # Wi-Fi/SSH 없이 페어링·진단·제어</code>
+              <button class="copy-btn" data-copy="duckctl --help">복사</button>
+            </div>
+            <div style="font-size:0.81rem;font-weight:700;color:var(--ink-subtle);margin-top:10px;">4) 로컬 브랜치 빌드 → SSH 1분 배포 &amp; 안전 롤백 OTA</div>
+            <div class="code-row">
+              <code>robotctl update --rollback   # 헬스 게이트 실패 시 자동 복구</code>
+              <button class="copy-btn" data-copy="robotctl update --rollback">복사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Research Papers & Real-World Dev Examples -->
+    <section id="papers">
+      <div class="section-head">
+        <h2><span class="sec-num">05</span> 관련 논문 · 기술 리포트 · 대표 개발 사례</h2>
+        <span class="section-sub">Sim-to-Real 핵심 이론(BAM)부터 실물 실패 분석(Purdue), AI 에이전트 자동화, 국내 제작기까지</span>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <!-- Paper 1 -->
+        <article class="paper-card">
+          <div><span class="badge badge-purple">핵심 기반 논문 · arXiv 2024</span></div>
+          <h3>BAM: Better Actuator Models for Sim-to-Real Transfer (arXiv:2410.08650)</h3>
+          <div class="paper-meta">Grégoire Passault et al. (Rhoban) · Isaac Lab &amp; Microduck / Open Duck 공식 채택</div>
+          <p>
+            저가 스마트 서보(MX-64 등)의 확장 마찰·명령 지연·기어 백래시·공유 배터리 전압 강하를 물리적으로 모델링해 Sim-to-Real 갭을 획기적으로 줄인 핵심 논문. Microduck의 Isaac Lab 3.0 및 Open Duck Mini, CodeScaff 등 거의 모든 저가 이족보행 파이프라인의 표준 액추에이터 모델로 쓰인다.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <a class="btn btn-primary" href="https://arxiv.org/abs/2410.08650" target="_blank" rel="noopener">arXiv 논문 ↗</a>
+            <a class="btn" href="https://arxiv.org/pdf/2410.08650" target="_blank" rel="noopener">PDF 바로보기 ↗</a>
+          </div>
+        </article>
+
+        <!-- Paper 2 -->
+        <article class="paper-card">
+          <div><span class="badge badge-purple">필독 실물 Sim-to-Real 분석 · Purdue</span></div>
+          <h3>Lessons from Sim-to-Real on a 15-DOF Bipedal Robot: Hardware Realities, Reward Brittleness, and the Limits of BC Diffusion</h3>
+          <div class="paper-meta">Zhenghao Xu (Purdue University) · Open Duck Mini V2 실물 검증 리포트</div>
+          <p>
+            15-DOF 저가 이족보행에서 <strong>① Distillation 기반 BC Diffusion이 이족보행에서 치명적으로 실패하는 이유(오차 누적)</strong>, <strong>② 시뮬레이션 점수가 더 높은 공격적 PPO 정책이 실물에서는 오히려 실패하는 현상</strong>, <strong>③ 도메인 랜덤화로 못 잡는 나사 풀림·영점 오차를 Real2Sim2Real System ID로 해결하는 실전 교훈</strong>을 적나라하게 정리.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <a class="btn btn-primary" href="https://zhenghaoxu.com/duck%20writeup.pdf" target="_blank" rel="noopener">PDF 원문 ↗</a>
+          </div>
+        </article>
+
+        <!-- Paper 3 -->
+        <article class="paper-card">
+          <div><span class="badge badge-purple">최신 에이전트-Sim2Real 논문 · arXiv 2026.12</span></div>
+          <h3>CodeScaff: From Agent-Written Programs to Zero-Shot Sim-to-Real (arXiv:2612.16912)</h3>
+          <div class="paper-meta">arXiv Dec 11, 2026 · BAM M1 액추에이터 모델 적용</div>
+          <p>
+            LLM/AI 에이전트가 작성한 제어 프로그램을 BAM(M1) 액추에이터 모델 피팅과 결합해 Zero-Shot Sim-to-Real 전이를 달성하는 최신 연구. 저가 액추에이터 기반 에이전트 코딩→실물 제어 흐름의 최신 레퍼런스.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <a class="btn btn-primary" href="https://arxiv.org/html/2612.16912v1" target="_blank" rel="noopener">arXiv HTML ↗</a>
+            <a class="btn" href="https://arxiv.org/pdf/2612.16912" target="_blank" rel="noopener">PDF ↗</a>
+          </div>
+        </article>
+
+        <!-- Case 4 -->
+        <article class="paper-card" style="border-left-color:var(--accent-2);">
+          <div><span class="badge badge-teal">NVIDIA 공식 에이전트 파이프라인 · 2026.10</span></div>
+          <h3>Hermes + Astra + Isaac Lab + RTX Spark: 프롬프트에서 보행 로봇까지</h3>
+          <div class="paper-meta">NVIDIA Developer Blog (한/영) · GTC Berlin 2026 키노트 시연</div>
+          <p>
+            AI 에이전트(Hermes 계획 → Astra가 FreeCAD·Blender로 USD 장애물 씬 생성)가 자동으로 Microduck 훈련 환경을 조립하고, <strong>Isaac Lab + Newton + BAM</strong>으로 인지·보행 정책을 학습한 뒤 <strong>RTX Spark</strong>에서 Isaac Sim 검증 후 실물 4대에 배포한 엔드투엔드 파이프라인.
+          </p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+            <a class="btn btn-primary" href="https://developer.nvidia.com/ko-kr/blog/using-ai-agents-to-teach-robots-like-microduck-to-walk-in-simulation/" target="_blank" rel="noopener">NVIDIA 한국어 블로그 ↗</a>
+            <a class="btn" href="https://huggingface.co/blog/nvidia/microduck-isaac-lab-sim-to-real" target="_blank" rel="noopener">HF 공식 튜토리얼 ↗</a>
+          </div>
+        </article>
+      </div>
+
+      <!-- Community Dev Examples Table -->
+      <div class="card">
+        <h3 style="margin-top:0;font-size:1.05rem;">커뮤니티 실전 개발 사례 모음 (<code>awesome-microduck</code> &amp; 블로그)</h3>
+        <div class="table-wrap" style="margin-top:10px;border:none;box-shadow:none;">
+          <table>
+            <thead>
+              <tr>
+                <th>프로젝트 / 사례</th>
+                <th>핵심 기술 · 실험 결과</th>
+                <th>참고 포인트</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Kamil Buczynski — 숲 장애물 네비게이션</strong><br/><span class="badge badge-teal">Isaac Lab 3.0 + Newton MJWarp</span></td>
+                <td>RTX 5080 (16GB) 1장으로 4,096 병렬 환경 + BAM 백래시 모델. 보행 93.8% 성공 → 장애물 돌파 71.2% → Depth 기반 IL+PPO 네비게이션(숲 코스 10/16 무충돌 완주).</td>
+                <td>단일 소비자 GPU로 계층적 보행+비전 네비게이션 파이프라인을 돌린 정량 벤치마크.</td>
+              </tr>
+              <tr>
+                <td><strong>Stanase — 국내 Microduck 직접 제작기</strong><br/><span class="badge badge-primary">한국어 빌드 로그</span></td>
+                <td>Raspberry Pi 4 + OpenRB-150으로 Microduck DIY 제작. 전원·배선, 50Hz 제어 루프, 서보 ID 할당과 영점(zero offset) 트러블슈팅 상세 기록.</td>
+                <td><a href="https://stanase.com/posts/microduck-build-log/" target="_blank" rel="noopener">stanase.com ↗</a> · 국내 환경에서 직접 만들 때의 현실적 문제 정리.</td>
+              </tr>
+              <tr>
+                <td><strong>EMQX — Microduck × Device Agent</strong><br/><span class="badge badge-gray">엣지-클라우드 아키텍처</span></td>
+                <td>온보드 <code>mqttd</code>를 통해 시뮬레이션/실물 Microduck을 클라우드 기반 LLM 에이전트 두뇌와 실시간 양방향 제어.</td>
+                <td><a href="https://www.emqx.com/en/blog/microduck-and-device-agent-part-1" target="_blank" rel="noopener">EMQX 블로그 ↗</a> · 1GB RAM 한계를 넘는 VLA 오프로딩 패턴.</td>
+              </tr>
+              <tr>
+                <td><strong>NemoClaw + Nemotron 자동 RL 튜닝</strong><br/><span class="badge badge-purple">Physical AI 해커톤</span></td>
+                <td>AI 에이전트(Nemotron)가 Isaac Lab에서 Microduck 학습 → 결과 판정 → 보상/하이퍼파라미터 자동 튜닝 → 실물 배포 스테이징까지 자동화.</td>
+                <td>자연어 지시 기반 자동 보상 설계(Reward Engineering) 사례.</td>
+              </tr>
+              <tr>
+                <td><strong>CPU-only RL &amp; 백래시 버그 리포트</strong><br/><span class="badge badge-warn">awesome-microduck</span></td>
+                <td>GPU 없이 노트북 CPU만으로 2.6시간 PPO 보행·외란 버팀·기립 학습(Aron0709) / CPU 밸런스 정책 검증 중 백래시 모델 14개 관절 중 13개 인덱싱 버그 발견 리포트.</td>
+                <td><a href="https://github.com/joeynyc/awesome-microduck/blob/main/readme.md" target="_blank" rel="noopener">awesome-microduck ↗</a> · 커뮤니티 전체 레지스트리.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Research Angle Callout -->
+      <div class="callout-info">
+        <strong>💡 연구실 활용 아이디어 (Physical AI / Spatial AI 관점):</strong>
+        1) <strong>초저가 Multi-Biped Fleet (3~5대 × $399):</strong> $2,000 미만으로 이족보행 군집을 구성해, 로컬 대용량 GPU 워크스테이션에서 멀티 에이전트 VLM/VLA 추론 + <code>mqttd</code> 오프로딩으로 <em>다중 이족보행 암묵적 협업·사회적 내비게이션</em> 실물 검증 가능. &nbsp;|&nbsp;
+        2) <strong>Real2Sim2Real Online Backlash Adaptation:</strong> 저가 서보의 시간에 따른 기어 유격(백래시) 증가와 배터리 전압 강하를 단점이 아니라 <em>장기 운용(Lifelong) 액추에이터 드리프트 온라인 적응</em> 문제로 정식화하면 BAM을 넘어서는 날카로운 논문 스토리가 된다.
+      </div>
+    </section>
+
+    <!-- Section 6: YouTube Videos -->
+    <section id="videos">
+      <div class="section-head">
+        <h2><span class="sec-num">06</span> Microduck 공식 런칭 · GTC 키노트 · RL 실전 유튜브 (임베드)</h2>
+        <span class="section-sub">로컬 file:// 환경에서 재생이 막히면 카드 하단 'YouTube ↗' 버튼 클릭</span>
+      </div>
+
+      <div class="filter-bar" role="tablist">
+        <button class="filter-btn active" data-filter="all">전체 보기 (8)</button>
+        <button class="filter-btn" data-filter="official">공식 · GTC 키노트 (4)</button>
+        <button class="filter-btn" data-filter="rl-dev">Isaac Lab · RL · 에이전트 (3)</button>
+        <button class="filter-btn" data-filter="diy">Open Duck DIY 비교 (1)</button>
+      </div>
+
+      <div class="video-grid">
+
+        <!-- V1: Official Launch -->
+        <article class="video-card" data-cat="official">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/RAtzEyGBGFU?rel=0"
+              title="We made a new robot - Pollen Robotics Microduck"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-primary">공식 · GTC 키노트</span>
+              <span>Pollen Robotics · 01:26 · 316만 조회</span>
+            </div>
+            <h3 class="video-title">We made a new robot. (Microduck 공식 런칭 필름)</h3>
+            <p class="video-desc">
+              뒤뚱거리며 걷기, 롤러스케이트, 부리로 물건 집기, 넘어졌다가 스스로 기립, 축구 등 $399 Microduck의 전체 컨셉을 담은 바이럴 공식 영상.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=RAtzEyGBGFU" target="_blank" rel="noopener">YouTube ↗</a>
+              <a class="btn" href="https://pollen-robotics.com/microduck/" target="_blank" rel="noopener">공식 페이지 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V2: Meet Microduck -->
+        <article class="video-card" data-cat="official">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/reiTh7K4KSc?rel=0"
+              title="Meet Microduck, the $399 Tiny Robot"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-primary">공식 · GTC 키노트</span>
+              <span>Pollen Robotics · 00:52 · 116만 조회</span>
+            </div>
+            <h3 class="video-title">Meet Microduck, the $399 Tiny Robot You Can Teach New Tricks</h3>
+            <p class="video-desc">
+              15-DOF, 8×8 ToF LiDAR, 전면 카메라, NFC 태그 인터랙션, 4가지 색상과 게임패드·다중 로봇 플레이 개요.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=reiTh7K4KSc" target="_blank" rel="noopener">YouTube ↗</a>
+              <a class="btn" href="https://github.com/pollen-robotics/microduck" target="_blank" rel="noopener">GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V3: Jensen Huang GTC Berlin 2026 -->
+        <article class="video-card" data-cat="official">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/Nt6d62vN7CU?rel=0"
+              title="Jensen Huang's Tiny Microduck Robots at NVIDIA GTC Berlin 2026"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-primary">공식 · GTC 키노트</span>
+              <span>DPCcars (GTC Berlin 2026) · 04:06 · 253만 조회</span>
+            </div>
+            <h3 class="video-title">젠슨 황 × Microduck 4대 라이브 무대 시연 (NVIDIA GTC Berlin 2026)</h3>
+            <p class="video-desc">
+              GTC 2026 키노트 무대에서 4대의 Microduck이 걷고, 눕고, 다시 일어나는 실물 라이브 시연과 Isaac Lab·Newton·RTX Spark 연계 소개.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=Nt6d62vN7CU" target="_blank" rel="noopener">YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V4: Welcome to Microduck Arena -->
+        <article class="video-card" data-cat="official">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/9Lnh0Bjr1ds?rel=0"
+              title="Welcome to Microduck Arena"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-primary">공식 · GTC 키노트</span>
+              <span>Pollen Robotics · Microduck Arena</span>
+            </div>
+            <h3 class="video-title">Welcome to Microduck Arena! (온라인 RL 정책 레이싱 리그)</h3>
+            <p class="video-desc">
+              실물 없이도 RL 정책을 학습해 Hugging Face에 올리면 서버에서 자동으로 레이싱·채점되는 가상 경기장 소개.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=9Lnh0Bjr1ds" target="_blank" rel="noopener">YouTube ↗</a>
+              <a class="btn" href="https://huggingface.co/spaces/pollen-robotics/microduck-arena" target="_blank" rel="noopener">Arena 접속 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V5: NVIDIA RTX Spark Prompt to Walking Robot -->
+        <article class="video-card" data-cat="rl-dev">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/VvJai6HGfyE?rel=0"
+              title="From Prompt to Walking Robot With NVIDIA RTX Spark"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-teal">Isaac Lab · RL · 에이전트</span>
+              <span>NVIDIA 공식 · 02:40 · 32만 조회</span>
+            </div>
+            <h3 class="video-title">From Prompt to Walking Robot With NVIDIA RTX Spark</h3>
+            <p class="video-desc">
+              Astra 에이전트가 FreeCAD·Blender로 장애물 코스를 생성하고 Isaac Lab + Newton에서 Microduck 정책을 학습해 RTX Spark에서 검증·배포하는 공식 데모.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=VvJai6HGfyE" target="_blank" rel="noopener">YouTube ↗</a>
+              <a class="btn" href="https://developer.nvidia.com/ko-kr/blog/using-ai-agents-to-teach-robots-like-microduck-to-walk-in-simulation/" target="_blank" rel="noopener">기술 블로그 ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V6: Kamil Buczynski Isaac Lab 3.0 + Newton -->
+        <article class="video-card" data-cat="rl-dev">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/MLNjnv5au-Q?rel=0"
+              title="I Taught a MicroDuck Robot to Walk Then Gave It a Mission"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-teal">Isaac Lab · RL · 에이전트</span>
+              <span>Kamil Buczynski · 04:03</span>
+            </div>
+            <h3 class="video-title">Isaac Lab 3.0 + Newton MJWarp + BAM으로 숲 장애물 네비게이션 학습</h3>
+            <p class="video-desc">
+              RTX 5080 16GB 로컬 환경에서 4,096 병렬 PPO → 장애물 커리큘럼 → Depth 기반 네비게이션(10/16 완주)까지 단계별 정량 결과 공개.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=MLNjnv5au-Q" target="_blank" rel="noopener">YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V7: Nemotron + Isaac Lab Agentic RL -->
+        <article class="video-card" data-cat="rl-dev">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/y8F3DNDo6_o?rel=0"
+              title="Nemotron + Isaac Lab + MicroDuck Sim-to-Real"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-teal">Isaac Lab · RL · 에이전트</span>
+              <span>Nex-dynamics robot · 02:26</span>
+            </div>
+            <h3 class="video-title">Nemotron AI 에이전트가 Isaac Lab에서 Microduck 학습·튜닝 자동화</h3>
+            <p class="video-desc">
+              Nebius × NVIDIA 해커톤 Physical AI 트랙 사례. 에이전트가 학습 실행, 성능 평가, 리워드 튜닝, 배포 스테이징까지 자율 루프로 수행.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=y8F3DNDo6_o" target="_blank" rel="noopener">YouTube ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- V8: Open Duck Mini V2 DIY -->
+        <article class="video-card" data-cat="diy">
+          <div class="video-frame-wrap">
+            <iframe
+              src="https://www.youtube.com/embed/oGSFZ6lQd20?rel=0"
+              title="Open Duck Mini V2: 22 Things to Know BEFORE You Build One"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowfullscreen>
+            </iframe>
+          </div>
+          <div class="video-body">
+            <div class="video-meta">
+              <span class="badge badge-warn">Open Duck DIY 비교</span>
+              <span>Open Duck Mini V2 제작 가이드</span>
+            </div>
+            <h3 class="video-title">Open Duck Mini V2: 직접 만들기 전 알아야 할 22가지 (BOM·비용·주의점)</h3>
+            <p class="video-desc">
+              Microduck의 오픈소스 전신인 Open Duck Mini v2를 직접 3D 프린팅·조립할 때 드는 실제 비용, 난이도, Microduck 완제품과의 차이 비교.
+            </p>
+            <div class="video-actions">
+              <a class="btn btn-primary" href="https://www.youtube.com/watch?v=oGSFZ6lQd20" target="_blank" rel="noopener">YouTube ↗</a>
+              <a class="btn" href="https://github.com/apirrone/Open_Duck_Mini" target="_blank" rel="noopener">Open Duck GitHub ↗</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- Section 7: Embedded PDFs & Interactive Arena -->
+    <section id="docs">
+      <div class="section-head">
+        <h2><span class="sec-num">07</span> 관련 논문 PDF · Microduck Arena 뷰어 (임베드)</h2>
+        <span class="section-sub">브라우저 정책으로 프레임 로딩이 제한되면 Google Docs 뷰어 전환 또는 우측 '새 탭 열기' 사용</span>
+      </div>
+
+      <div class="doc-tabs" role="tablist">
+        <button class="doc-tab active" data-doc="pdf-purdue">📄 15-DOF Duck Sim-to-Real 리포트 (PDF)</button>
+        <button class="doc-tab" data-doc="pdf-bam">📄 BAM 액추에이터 모델 논문 (arXiv PDF)</button>
+        <button class="doc-tab" data-doc="pdf-codescaff">📄 CodeScaff 최신 논문 (arXiv PDF)</button>
+        <button class="doc-tab" data-doc="hf-arena">🏟️ Microduck Arena (HF Space)</button>
+      </div>
+
+      <!-- Panel 1: Purdue Writeup PDF -->
+      <div class="doc-panel active" id="doc-pdf-purdue">
+        <div class="doc-toolbar">
+          <div>
+            <strong>Lessons from Sim-to-Real on a 15-DOF Bipedal Robot (Zhenghao Xu, Purdue)</strong>
+            <span class="badge badge-purple" style="margin-left:6px;">PDF</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn toggle-gview" data-target="frame-purdue" data-url="https://zhenghaoxu.com/duck%20writeup.pdf">Google Docs 뷰어 전환</button>
+            <a class="btn btn-primary" href="https://zhenghaoxu.com/duck%20writeup.pdf" target="_blank" rel="noopener">원본 PDF 새 탭 ↗</a>
+          </div>
+        </div>
+        <iframe id="frame-purdue" class="doc-iframe" src="https://zhenghaoxu.com/duck%20writeup.pdf" title="Purdue 15-DOF Duck Sim-to-Real PDF"></iframe>
+      </div>
+
+      <!-- Panel 2: BAM arXiv PDF -->
+      <div class="doc-panel" id="doc-pdf-bam">
+        <div class="doc-toolbar">
+          <div>
+            <strong>BAM: Better Actuator Models (arXiv:2410.08650)</strong>
+            <span class="badge badge-purple" style="margin-left:6px;">arXiv PDF</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn toggle-gview" data-target="frame-bam" data-url="https://arxiv.org/pdf/2410.08650">Google Docs 뷰어 전환</button>
+            <a class="btn btn-primary" href="https://arxiv.org/pdf/2410.08650" target="_blank" rel="noopener">원본 PDF 새 탭 ↗</a>
+          </div>
+        </div>
+        <iframe id="frame-bam" class="doc-iframe" src="https://arxiv.org/pdf/2410.08650" title="BAM Better Actuator Models arXiv PDF"></iframe>
+      </div>
+
+      <!-- Panel 3: CodeScaff arXiv PDF -->
+      <div class="doc-panel" id="doc-pdf-codescaff">
+        <div class="doc-toolbar">
+          <div>
+            <strong>CodeScaff: Agent-Written Programs to Zero-Shot Sim-to-Real (arXiv:2612.16912)</strong>
+            <span class="badge badge-purple" style="margin-left:6px;">arXiv PDF</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn toggle-gview" data-target="frame-codescaff" data-url="https://arxiv.org/pdf/2612.16912">Google Docs 뷰어 전환</button>
+            <a class="btn btn-primary" href="https://arxiv.org/pdf/2612.16912" target="_blank" rel="noopener">원본 PDF 새 탭 ↗</a>
+          </div>
+        </div>
+        <iframe id="frame-codescaff" class="doc-iframe" src="https://arxiv.org/pdf/2612.16912" title="CodeScaff arXiv PDF"></iframe>
+      </div>
+
+      <!-- Panel 4: Microduck Arena -->
+      <div class="doc-panel" id="doc-hf-arena">
+        <div class="doc-toolbar">
+          <div>
+            <strong>Microduck Arena — Hugging Face Space (라이브 레이스 · 리더보드)</strong>
+            <span class="badge badge-warn" style="margin-left:6px;">인터랙티브</span>
+          </div>
+          <a class="btn btn-primary" href="https://huggingface.co/spaces/pollen-robotics/microduck-arena" target="_blank" rel="noopener">Arena 새 탭 열기 ↗</a>
+        </div>
+        <iframe class="doc-iframe" src="https://pollen-robotics-microduck-arena.hf.space" title="Microduck Arena HF Space"></iframe>
+      </div>
+    </section>
+
+    <!-- Section 8: Complete Link Directory -->
+    <section id="links">
+      <div class="section-head">
+        <h2><span class="sec-num">08</span> 공식 스토어 · GitHub · 튜토리얼 · 커뮤니티 전체 링크 모음</h2>
+        <span class="section-sub">검증된 링크 수록 · 원클릭 URL 복사 지원</span>
+      </div>
+
+      <div class="grid-2">
+        <!-- Col 1: Official & Core SW -->
+        <div class="card">
+          <h3 style="margin-top:0;font-size:1.05rem;color:var(--accent);">공식 구매 · 소프트웨어 · 시뮬레이션</h3>
+          <div style="display:grid;gap:10px;">
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://pollen-robotics.com/microduck/" target="_blank" rel="noopener">Microduck 공식 소개 페이지 (Pollen Robotics)</a>
+                <div class="link-url">https://pollen-robotics.com/microduck/</div>
+              </div>
+              <button class="btn" data-copy="https://pollen-robotics.com/microduck/">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://store.pollen-robotics.com/products/microduck" target="_blank" rel="noopener">Pollen 공식 스토어 ($399 프리오더 · 한국 배송)</a>
+                <div class="link-url">https://store.pollen-robotics.com/products/microduck</div>
+              </div>
+              <button class="btn" data-copy="https://store.pollen-robotics.com/products/microduck">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://store.pollen-robotics.com/policies/shipping-policy" target="_blank" rel="noopener">Pollen 공식 배송 정책 &amp; 출고 리드타임</a>
+                <div class="link-url">https://store.pollen-robotics.com/policies/shipping-policy</div>
+              </div>
+              <button class="btn" data-copy="https://store.pollen-robotics.com/policies/shipping-policy">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://github.com/pollen-robotics/microduck" target="_blank" rel="noopener">공식 온보드 Rust 런타임 (pollen-robotics/microduck)</a>
+                <div class="link-url">https://github.com/pollen-robotics/microduck</div>
+                <div class="link-note">robotd · duckctl · duck-sim · OTA updater</div>
+              </div>
+              <button class="btn" data-copy="https://github.com/pollen-robotics/microduck">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://github.com/pollen-robotics/microduck_rl" target="_blank" rel="noopener">공식 RL 학습 레포 (pollen-robotics/microduck_rl)</a>
+                <div class="link-url">https://github.com/pollen-robotics/microduck_rl</div>
+                <div class="link-note">mjlab (MuJoCo Warp) + PPO + ONNX + HF publish</div>
+              </div>
+              <button class="btn" data-copy="https://github.com/pollen-robotics/microduck_rl">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://huggingface.co/spaces/pollen-robotics/microduck-arena" target="_blank" rel="noopener">Microduck Arena (Hugging Face Space)</a>
+                <div class="link-url">https://huggingface.co/spaces/pollen-robotics/microduck-arena</div>
+              </div>
+              <button class="btn" data-copy="https://huggingface.co/spaces/pollen-robotics/microduck-arena">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://huggingface.co/blog/nvidia/microduck-isaac-lab-sim-to-real" target="_blank" rel="noopener">NVIDIA × HF 공식 Isaac Lab + Newton Sim-to-Real 튜토리얼</a>
+                <div class="link-url">https://huggingface.co/blog/nvidia/microduck-isaac-lab-sim-to-real</div>
+              </div>
+              <button class="btn" data-copy="https://huggingface.co/blog/nvidia/microduck-isaac-lab-sim-to-real">복사</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Col 2: Community, Reviews, Papers, DIY -->
+        <div class="card">
+          <h3 style="margin-top:0;font-size:1.05rem;">커뮤니티 · 후기 · 논문 · DIY 자료</h3>
+          <div style="display:grid;gap:10px;">
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://github.com/joeynyc/awesome-microduck/blob/main/readme.md" target="_blank" rel="noopener">awesome-microduck (커뮤니티 전체 레지스트리)</a>
+                <div class="link-url">https://github.com/joeynyc/awesome-microduck/blob/main/readme.md</div>
+                <div class="link-note">정책 · 시뮬레이터 포트 · MCP/에이전트 · 하드웨어 레플리카 총망라</div>
+              </div>
+              <button class="btn" data-copy="https://github.com/joeynyc/awesome-microduck/blob/main/readme.md">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://microduckrobot.org/" target="_blank" rel="noopener">MicroDuck Robot Resources (독립 DIY · OS 릴리스 노트)</a>
+                <div class="link-url">https://microduckrobot.org/</div>
+              </div>
+              <button class="btn" data-copy="https://microduckrobot.org/">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://github.com/apirrone/Open_Duck_Mini" target="_blank" rel="noopener">Open Duck Mini v2 공식 GitHub (DIY 오픈소스 전신)</a>
+                <div class="link-url">https://github.com/apirrone/Open_Duck_Mini</div>
+              </div>
+              <button class="btn" data-copy="https://github.com/apirrone/Open_Duck_Mini">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://stanase.com/posts/microduck-build-log/" target="_blank" rel="noopener">Microduck 1 - 첫걸음 떼기 (국내 제작기 · Stanase)</a>
+                <div class="link-url">https://stanase.com/posts/microduck-build-log/</div>
+              </div>
+              <button class="btn" data-copy="https://stanase.com/posts/microduck-build-log/">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://developer.nvidia.com/ko-kr/blog/using-ai-agents-to-teach-robots-like-microduck-to-walk-in-simulation/" target="_blank" rel="noopener">NVIDIA 한국어 기술 블로그 (AI 에이전트 + RTX Spark + BAM)</a>
+                <div class="link-url">https://developer.nvidia.com/ko-kr/blog/using-ai-agents-to-teach-robots-like-microduck-to-walk-in-simulation/</div>
+              </div>
+              <button class="btn" data-copy="https://developer.nvidia.com/ko-kr/blog/using-ai-agents-to-teach-robots-like-microduck-to-walk-in-simulation/">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://www.emqx.com/en/blog/microduck-and-device-agent-part-1" target="_blank" rel="noopener">EMQX: Microduck × Device Agent (MQTT 클라우드 두뇌)</a>
+                <div class="link-url">https://www.emqx.com/en/blog/microduck-and-device-agent-part-1</div>
+              </div>
+              <button class="btn" data-copy="https://www.emqx.com/en/blog/microduck-and-device-agent-part-1">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://www.reddit.com/r/robotics/comments/1vzqdwr/pollen_roboticshugging_face_debuts_microduck_an/" target="_blank" rel="noopener">Reddit r/robotics 런칭 토론 (실제 개발자·서보 백래시 피드백)</a>
+                <div class="link-url">https://www.reddit.com/r/robotics/comments/1vzqdwr/pollen_roboticshugging_face_debuts_microduck_an/</div>
+              </div>
+              <button class="btn" data-copy="https://www.reddit.com/r/robotics/comments/1vzqdwr/pollen_roboticshugging_face_debuts_microduck_an/">복사</button>
+            </div>
+            <div class="link-item">
+              <div>
+                <a class="link-title" href="https://techxreviews.com/microduck-review/" target="_blank" rel="noopener">TechXReviews 상세 리뷰 (8.1/10 · 장단점 정리)</a>
+                <div class="link-url">https://techxreviews.com/microduck-review/</div>
+              </div>
+              <button class="btn" data-copy="https://techxreviews.com/microduck-review/">복사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Single-file HTML Technical Dossier · Generated 2026-12-25 · 모든 외부 링크·유튜브·PDF·HF Space 임베드는 온라인 연결 시 동작
+    </footer>
+  </main>
+
+  <script>
+    // Copy buttons
+    document.querySelectorAll('[data-copy]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const text = btn.getAttribute('data-copy');
+        try {
+          await navigator.clipboard.writeText(text);
+          const orig = btn.textContent;
+          btn.textContent = '복사됨 ✓';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove('copied');
+          }, 1400);
+        } catch (e) {
+          prompt('아래 내용을 복사하세요:', text);
+        }
+      });
+    });
+
+    // Video category filter
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const videoCards = document.querySelectorAll('.video-card');
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const cat = btn.getAttribute('data-filter');
+        videoCards.forEach(card => {
+          if (cat === 'all' || card.getAttribute('data-cat') === cat) {
+            card.classList.remove('hidden');
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+      });
+    });
+
+    // Document viewer tabs
+    const docTabs = document.querySelectorAll('.doc-tab');
+    const docPanels = document.querySelectorAll('.doc-panel');
+    docTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        docTabs.forEach(t => t.classList.remove('active'));
+        docPanels.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        const target = document.getElementById('doc-' + tab.getAttribute('data-doc'));
+        if (target) target.classList.add('active');
+      });
+    });
+
+    // Toggle Google Docs PDF Viewer
+    document.querySelectorAll('.toggle-gview').forEach(btn => {
+      let usingGview = false;
+      btn.addEventListener('click', () => {
+        const frame = document.getElementById(btn.getAttribute('data-target'));
+        const directUrl = btn.getAttribute('data-url');
+        if (!frame || !directUrl) return;
+        usingGview = !usingGview;
+        frame.src = usingGview
+          ? 'https://docs.google.com/gview?url=' + encodeURIComponent(directUrl) + '&embedded=true'
+          : directUrl;
+        btn.textContent = usingGview ? '브라우저 기본 PDF 뷰어로 전환' : 'Google Docs 뷰어 전환';
+      });
+    });
+  </script>
+</body>
+</html>
